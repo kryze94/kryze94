@@ -38,12 +38,16 @@ public final class Kryze94Screen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Draw a plain background instead of invoking Minecraft's blur twice.
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Override the vanilla blurred background; this screen uses a solid background.
         context.fill(0, 0, this.width, this.height, 0xE6101018);
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2,
                 this.height / 2 - 65, 0xFF8B5CF6);
-        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
