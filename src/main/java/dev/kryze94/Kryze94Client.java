@@ -2,35 +2,39 @@ package dev.kryze94;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.util.hit.EntityHitResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class Kryze94Client implements ClientModInitializer {
     public static final String MOD_ID = "kryze94";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    private static KeyBinding openMenuKey;
 
     @Override
     public void onInitializeClient() {
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.kryze94.open_menu",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                KeyBinding.Category.MISC
-        ));
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openMenuKey.wasPressed()) {
-                client.setScreen(new Kryze94Screen());
+            if (client.player == null || client.world == null || client.currentScreen != null) return;
+
+            boolean attackingPlayer = client.options.attackKey.isPressed()
+                    && client.crosshairTarget instanceof EntityHitResult hit
+                    && hit.getEntity() instanceof PlayerEntity;
+
+            if (attackingPlayer) {
+                client.player.setSprinting(false);
+            } else {
+                boolean movingForward = client.options.forwardKey.isPressed();
+                boolean shouldSprint = movingForward
+                        && !client.options.sneakKey.isPressed()
+                        && !client.player.isUsingItem()
+                        && !client.player.horizontalCollision;
+                client.player.setSprinting(shouldSprint);
             }
         });
 
@@ -66,7 +70,7 @@ public final class Kryze94Client implements ClientModInitializer {
             }
         });
 
-        LOGGER.info("KRYZE94 initialized");
+        LOGGER.info("KRYZE94 initialized with automatic sprint");
     }
 
     private static String keyState(boolean pressed, String key) {
