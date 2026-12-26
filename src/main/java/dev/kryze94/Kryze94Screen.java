@@ -39,7 +39,8 @@ public final class Kryze94Screen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        this.renderBackground(context, mouseX, mouseY, delta);
+        // Draw a plain background instead of invoking Minecraft's blur twice.
+        context.fill(0, 0, this.width, this.height, 0xE6101018);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2,
                 this.height / 2 - 65, 0xFF8B5CF6);
         super.render(context, mouseX, mouseY, delta);
